@@ -61,7 +61,12 @@ const nature=[["さみしがり","速度","げんき"],["いじっぱり","速�
 const master={max:70,stages:[10,25,50,70,80]}
 const $=id=>document.getElementById(id), set=(id,v)=>$(id).textContent=v
 // One group per distinct skill / ingredient set. Never interpret the fragment as markup.
-function parse(raw){
+// Some links escape an already encoded skill name. Decode only parentheses
+// after splitting the fields. Never decode arbitrary user-entered notes.
+function skillLabel(value){
+  return value.replace(/%(?:25)*(28|29|ef%bc%88|ef%bc%89)/gi,(_,code)=>decodeURIComponent('%'+code))
+}
+function parse(raw,normalize=true){
   if(raw.length>12000)throw Error()
   const parts=decodeURIComponent(raw).trim().split('/')
   if(parts.shift()!=='1')throw Error()
@@ -70,8 +75,9 @@ function parse(raw){
   for(const group of parts.join('/').split(';')){
     const fields=group.split('/')
     if(fields.length!==4)throw Error()
-    const [names,skill,cap,foods]=fields
-    if(!valid(skill)||!/^([1-9]|1[0-9]|20)$/.test(cap))throw Error()
+    const [names,label,cap,foods]=fields
+    const skill=normalize?skillLabel(label):label
+    if(!(normalize?valid(skill):skill.length>0)||!/^([1-9]|1[0-9]|20)$/.test(cap))throw Error()
     const ingredients=Object.create(null)
     for(const item of foods.split(',')){
       const [name,counts,...rest]=item.split(':')
@@ -86,11 +92,12 @@ function parse(raw){
   }
   return db
 }
-let db,selected,storageKey
+let db,selected,storageKey,legacyKey
 function init(){
   try{db=parse(location.hash.slice(1))}
   catch{set('problem',location.hash?'種族設定を読み取れません。リンクが途中で切れていないか確認してください。':'');return}
   storageKey='sleep-form:1:'+JSON.stringify(db)
+  legacyKey='sleep-form:1:'+JSON.stringify(parse(location.hash.slice(1),false))
   selected=Object.keys(db)[0]
   $('setup').hidden=true;$('app').hidden=false
   set('title',selected+(Object.keys(db).length>1?'系統':'')+'の厳選')
@@ -171,6 +178,6 @@ $('done').onclick=()=>{if(dirty||last!==JSON.stringify(queue))return set('msg','
 
 
 $('keep').onclick=()=>{try{localStorage.setItem(storageKey,JSON.stringify({a,mode,queue,edit,dirty,i,j}));set('msg','この保存領域に下書きを保存しました。台帳には未登録です')}catch{set('msg','保存領域が使えません。会話へ途中出力してください')}};
-$('recover').onclick=()=>{try{let data=JSON.parse(localStorage.getItem(storageKey));if(!data)return set('msg','下書きなし');if((queue.length||dirty)&&!confirm('編集中の内容を下書きに置き換えますか？'))return;({a,mode,queue,edit,dirty,i,j}=data);selected=a.name;invalidate();sync();draw();set('msg','復元しました。保存済み個体の再送に注意')}catch{set('msg','復元できません')}}; 
-$('forget').onclick=()=>{try{localStorage.removeItem(storageKey);set('msg','端末の下書きを消去しました')}catch{set('msg','保存領域が使えません')}};
+$('recover').onclick=()=>{try{let data=JSON.parse(localStorage.getItem(storageKey)??localStorage.getItem(legacyKey));if(!data)return set('msg','下書きなし');if((queue.length||dirty)&&!confirm('編集中の内容を下書きに置き換えますか？'))return;for(const item of [data.a,...data.queue])item.skill=skillLabel(item.skill);({a,mode,queue,edit,dirty,i,j}=data);selected=a.name;invalidate();sync();draw();set('msg','復元しました。保存済み個体の再送に注意')}catch{set('msg','復元できません')}}; 
+$('forget').onclick=()=>{try{localStorage.removeItem(storageKey);localStorage.removeItem(legacyKey);set('msg','端末の下書きを消去しました')}catch{set('msg','保存領域が使えません')}};
 init()</script></html>

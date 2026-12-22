@@ -1,0 +1,176 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>ねむり手帳｜厳選フォーム</title>
+<style>*{box-sizing:border-box}body{margin:auto;padding:16px;max-width:780px;font:15px/1.6 system-ui;background:#edf4f2;color:#19394a}section,header{background:white;border-radius:18px;padding:15px;margin-bottom:12px}header{background:#18374b;color:white}h2{font-size:16px;margin:4px 0 8px}button,input,textarea{font:inherit;border:1px solid #ccdeda;border-radius:10px;background:white;color:inherit;min-height:44px;padding:7px;margin:3px;max-width:97%}button{cursor:pointer}button.on,b button{background:#08786c;color:white}button:disabled{opacity:.4}input:not([type=checkbox]),textarea{width:96%}input[type=checkbox]{min-height:0}textarea{height:110px}small{color:#56757a}#msg{position:fixed;left:50%;transform:translateX(-50%);width:min(94%,720px);pointer-events:none;bottom:2px;background:#ffedbb;border-radius:10px;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere}#msg:empty{display:none}#list{overflow-wrap:anywhere}summary{cursor:pointer}
+#n,#s,#ss{display:grid;gap:6px;margin:8px 0 14px}
+#n{grid-template-columns:repeat(4,minmax(0,1fr))}
+#n strong,#n button:last-child,#ss .group{grid-column:1/-1}
+#n strong,.group{font-size:13px;margin-top:6px;color:#346361}
+#n button,#s button,#ss button{margin:0;min-width:0;max-width:none;line-height:1.45;overflow-wrap:anywhere}
+#n button{white-space:pre-line;font-size:14px;padding:7px 0;font-weight:500}
+#n button::first-line{font-size:15px;font-weight:700}
+#ss{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ss .group{padding:2px 9px;border-radius:6px;background:#eef3f5}
+#ss .金{background:#fff1c6;color:#78540a}#ss .青{background:#e0efff;color:#1d5284}
+#ss button{font-size:14px;padding:6px 2px}
+#ss button:nth-last-child(2){grid-column:1/-1}
+#ss button:last-child{grid-column:1/-1}
+#s button{text-align:left;font-size:14px;padding:5px 10px}
+#check{overflow-wrap:anywhere}
+@media(min-width:620px){#ss{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){body{padding:8px}section{padding:10px}#n{gap:4px}#n button,#n button::first-line{font-size:clamp(12px,3.65vw,15px)}}
+body{padding-bottom:85px;background:#f2f6f7;color:#1e3949;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+header{background:#163447;padding:20px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:80px;height:80px;right:8px;top:-6px;border-radius:50%;box-shadow:-16px 12px 0 #ffe1a0;transform:rotate(-15deg)}
+header small{color:#abdcd6;letter-spacing:.18em;font-size:11px;font-weight:700}
+h1{font-size:22px;line-height:1.4;margin:5px 0;max-width:76%;overflow-wrap:anywhere}
+h2{margin-top:8px}section{box-shadow:0 2px 7px #19394a09}
+button{font-weight:550;touch-action:manipulation;overflow-wrap:anywhere}
+button:active{transform:translateY(1px)}button.on,b button,#end{border-color:#076c62;background:#076c62;color:#fff}
+button:focus-visible{outline:3px solid #ec9b35}
+#p,#ms,#l,#foods,#filter,#f{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+:is(#p,#ms,#l,#foods,#filter,#f) button{flex:1 0 auto;margin:0;max-width:100%}
+#f button{white-space:pre-line;flex:1 1 27%;font-size:14px;min-width:0}
+#s{grid-template-columns:repeat(2,minmax(0,1fr))}
+#s button:last-child{grid-column:1/-1}
+input,textarea{font-size:16px;accent-color:#08786c}
+label{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+#check,#list div{background:#f0f6f6;border-radius:12px;padding:12px;margin:8px 0;white-space:pre-line}
+#save,#end{width:98%;font-weight:700}
+#msg{bottom:8px;text-align:center;font-weight:600}
+#out{font-size:14px}#problem{color:#a33826}#skill:read-only{background:#f3f6f8;border:0}
+summary{padding:8px 0} [hidden]{display:none!important} 
+</style>
+<noscript>このフォームの利用にはJavaScriptが必要です。</noscript>
+<header><small>ねむり手帳　/　個体比較</small><h1 id=title>厳選フォーム</h1></header>
+<section id=setup><h2>系統を指定して開く</h2>
+<p id=problem role=alert></p>厳選の会話で「〇〇系統の厳選リンクをください」と伝え、届いたリンクを開いてください。リンクが開けない場合は、下にURLか種族設定を貼り付けてください。
+<textarea id=config aria-label="種族設定" placeholder="種族設定を貼り付け"></textarea><b><button id=start>入力を始める</button></b>
+<details><summary>種族設定の書式</summary>1/種族名,進化後/スキル名/上限/A食材:1.2.4,B食材:2.3,C食材:4<br>食材名の後ろに、出現する枠の個数をLv.1、30、60の順に記入。最後の枠までの数値を指定します。種族ごとに内容が異なる場合は「;」で区切り、次の種族名から続けてください。個体情報は含めないでください。</details></section>
+<main id=app hidden>
+<section><details><summary>下書きの保存・復元</summary><button id=keep>端末に保存</button><button id=recover>復元</button><button id=forget>消去</button><br><small>同じブラウザで同じ種族設定を開くと復元できます。共有端末での保存は避けてください。</small></details>
+<h2>01　ポケモン</h2><div id=p></div><details><summary>個体の区分</summary><div id=m></div></details>
+<h2 id=lv></h2><div id=l></div><input aria-label="現在レベル" type=range min=1 max=70 id=bar><h2>メインスキル Lv</h2><div id=ms></div><input id=skill aria-label="メインスキル名" placeholder="スキル名・可変の場合は変更"></section>
+<section><h2>02　食材</h2><div id=f></div><div id=foods></div></section>
+<section><h2>03　サブスキル</h2><div id=s></div><div id=ss></div></section>
+<section><h2>04　性格</h2><small>↑は上がる能力、↓は下がる能力です。</small><div id=filter></div><div id=n></div><label><input type=checkbox id=shine>色違い</label>　<label><input type=checkbox id=mem>記念</label><input id=note placeholder="備考・系統内番号・使用済みのたねなど"></section>
+<section><h2>入力確認</h2><div id=check></div><b><button id=save>比較リストへ追加</button></b><button id=reset>編集中を破棄</button></section>
+<section><h2 id=count></h2><button id=all>最新3件／全件</button><div id=list></div><button id=end>比較用にまとめてコピー</button><small>厳選の会話に貼り付けてください。正式登録は行いません。</small><details><summary>途中送信・正式登録用の出力</summary><button id=mid>途中経過をコピー</button><button id=copy>登録依頼をコピー</button></details><textarea readonly id=out aria-label="コピー用テキスト" placeholder="ここから手動コピーもできます"></textarea><button id=done>送信済みのリストを空にする</button></section>
+<small>非公式の個体比較ツールです。入力内容は自動送信されません。</small></main><div id=msg role=status></div>
+<script>
+'use strict'
+const nature=[["さみしがり","速度","げんき"],["いじっぱり","速度","食材"],["やんちゃ","速度","スキル"],["ゆうかん","速度","EXP"],["ずぶとい","げんき","速度"],["わんぱく","げんき","食材"],["のうてんき","げんき","スキル"],["のんき","げんき","EXP"],["ひかえめ","食材","速度"],["おっとり","食材","げんき"],["うっかりや","食材","スキル"],["れいせい","食材","EXP"],["おだやか","スキル","速度"],["おとなしい","スキル","げんき"],["しんちょう","スキル","食材"],["なまいき","スキル","EXP"],["おくびょう","EXP","速度"],["せっかち","EXP","げんき"],["ようき","EXP","食材"],["むじゃき","EXP","スキル"],["無補正","なし","なし"]]
+const master={max:70,stages:[10,25,50,70,80]}
+const $=id=>document.getElementById(id), set=(id,v)=>$(id).textContent=v
+// One group per distinct skill / ingredient set. Never interpret the fragment as markup.
+function parse(raw){
+  if(raw.length>12000)throw Error()
+  const parts=decodeURIComponent(raw).trim().split('/')
+  if(parts.shift()!=='1')throw Error()
+  const db=Object.create(null)
+  const valid=x=>/^[\p{L}\p{N}ー々・（）()♀♂＋+： .％%!?！？〜Ⅱ-]{1,50}$/u.test(x)&&x.trim()===x
+  for(const group of parts.join('/').split(';')){
+    const fields=group.split('/')
+    if(fields.length!==4)throw Error()
+    const [names,skill,cap,foods]=fields
+    if(!valid(skill)||!/^([1-9]|1[0-9]|20)$/.test(cap))throw Error()
+    const ingredients=Object.create(null)
+    for(const item of foods.split(',')){
+      const [name,counts,...rest]=item.split(':')
+      if(rest.length||['未解放','不明'].includes(name)||!valid(name)||Object.hasOwn(ingredients,name)||!/^([1-9]\d?)(\.[1-9]\d?){0,2}$/.test(counts||''))throw Error()
+      ingredients[name]=counts.split('.').map(Number)
+    }
+    if(!Object.values(ingredients).some(v=>v.length===3)||Object.keys(ingredients).length>10)throw Error()
+    for(const name of names.split(',')){
+      if(!valid(name)||Object.hasOwn(db,name)||Object.keys(db).length>=16)throw Error()
+      db[name]={skill,ingredients,cap:Number(cap)}
+    }
+  }
+  return db
+}
+let db,selected,storageKey
+function init(){
+  try{db=parse(location.hash.slice(1))}
+  catch{set('problem',location.hash?'種族設定を読み取れません。リンクが途中で切れていないか確認してください。':'');return}
+  storageKey='sleep-form:1:'+JSON.stringify(db)
+  selected=Object.keys(db)[0]
+  $('setup').hidden=true;$('app').hidden=false
+  set('title',selected+(Object.keys(db).length>1?'系統':'')+'の厳選')
+  fresh();draw()
+}
+$('start').onclick=()=>{
+  const raw=$('config').value.trim().split('#').pop()
+  try{parse(raw);location.hash=raw}catch{set('problem','種族設定の形式を確認してください。')}
+}
+window.addEventListener('hashchange',()=>{
+  if((dirty||queue.length)&&!confirm('入力を終了して別の設定を開きますか？')){history.replaceState(null,'',original);return}
+  location.reload()
+})
+const original=location.href
+function qty(d,x,k){return d.ingredients[x]?.at(k-3)}
+
+let mode='育成候補',filter='全補正',a,i,j,queue=[],edit=-1,dirty=false,all=false,last=''
+function btn(id,txt,act,on=false,off=false){let b=document.createElement('button');b.textContent=txt;b.className=on?'on':'';b.disabled=off;b.onclick=()=>{set('msg','');act();draw()};$(id).append(b)}
+function invalidate(){last="";$("out").value=""}
+function fresh(){a={mode,name:'',level:mode=='育成済み'?50:15,main:1,skill:'',food:['','',''],sub:Array(5).fill(''),nature:'',shine:false,mem:false,note:''};edit=-1;dirty=false;i=j=0;species(selected);dirty=false;sync()}
+function sync(){for(let k of ['skill','note','shine','mem'])$(k)[typeof a[k]=='boolean'?'checked':'value']=a[k]}
+function species(x){
+ if(a.name===x)return
+ selected=a.name=x
+ const d=db[x], first=Object.keys(d.ingredients).filter(key=>qty(d,key,0))
+ a.food=['','',''];i=0;a.main=1;a.skill=d.skill;$('skill').value=a.skill
+ if(first.length===1){a.food[0]=first[0];i=1}
+}
+function put(x){let d=db[a.name];if(d&&!['不明','未解放'].includes(x)&&!qty(d,x,i))return set('msg','この種族の食材と一致しません');if(x=='未解放'&&[1,30,60][i]<=a.level)return set('msg','現在の枠は実名か不明を選択');a.food[i]=x;i=a.food.indexOf('')===-1?Math.min(i+1,2):a.food.indexOf('');dirty=true}
+const fullNames={"おてボ":"おてつだいボーナス","きのS":"きのみの数S","レベM":"スキルレベルアップM","睡眠":"睡眠EXPボーナス","リサ":"リサーチEXPボーナス","元気":"げんき回復ボーナス","かけら":"ゆめのかけらボーナス","速M":"おてつだいスピードM","スキM":"スキル確率アップM","食M":"食材確率アップM","所M":"最大所持数アップM","所L":"最大所持数アップL","レベS":"スキルレベルアップS","速S":"おてつだいスピードS","スキS":"スキル確率アップS","食S":"食材確率アップS","所S":"最大所持数アップS"},full=x=>fullNames[x]||x;
+function info(x){
+ const d=db[x.name]
+ return [x.name+(x.shine?' ✨':'')+'　Lv.'+x.level+'　'+x.mode+(x.mem?'　記念':''),
+ x.skill+' Lv.'+x.main,
+ x.food.map((v,k)=>v?v+(qty(d,v,k)?' ×'+qty(d,v,k):''):'—').join(' / '),
+ x.sub.map(v=>full(v)||'—').join(' / '),x.nature||'性格未選択',x.note].filter(Boolean).join('\n')
+}
+function draw(){if(dirty||last&&last!==JSON.stringify(queue))invalidate();for(let k of 'm p l ms f foods s ss filter n list'.split(' '))set(k,'')
+for(let x of ['育成候補','育成済み','保管個体'])btn('m',x,()=>{mode=a.mode=x;if(!dirty)fresh()},mode==x)
+for(const x of Object.keys(db))btn('p',x,()=>{if(a.name!==x&&(!dirty||confirm('種族の変更に伴い食材とメインスキルをリセットしますか？'))){species(x)}},x===a.name)
+
+
+set('lv','現在 Lv.'+a.level);$('bar').value=a.level
+for(let x of ['-5','-1','+1','+5',10,15,20,25,30,50,60])btn('l',x,()=>{a.level=Math.max(1,Math.min(master.max,typeof x=='string'?a.level+Number(x):x));dirty=true})
+let entry=db[a.name];$('bar').max=master.max;$('skill').readOnly=entry.skill!=='オールマイティー'&&entry.skill!=='可変'
+for(let x of [...Array.from({length:entry.cap},(_,k)=>k+1),'未確認'])btn('ms',x,()=>{a.main=x;dirty=true},a.main==x)
+a.food.forEach((x,k)=>btn('f','Lv.'+[1,30,60][k]+'\n'+(x||'選択')+(qty(entry,x,k)?' ×'+qty(entry,x,k):''),()=>i=k,i==k))
+for(const x of Object.keys(entry.ingredients))if(qty(entry,x,i))btn('foods',x+' ×'+qty(entry,x,i),()=>put(x),a.food[i]===x)
+for(const x of ['不明','未解放'])btn('foods',x,()=>put(x),a.food[i]===x,x==='未解放'&&[1,30,60][i]<=a.level)
+a.sub.forEach((x,k)=>btn('s','Lv.'+master.stages[k]+'　'+(full(x)||'—'),()=>j=k,j==k))
+for(let line of ['金 おてボ きのS レベM 睡眠 リサ 元気 かけら','青 速M スキM 食M 所M 所L レベS','白 速S スキS 食S 所S','他 未解放 不明']){let [g,...v]=line.split(' ');let label=document.createElement('strong');label.textContent=({金:'金',青:'青',白:'白',他:'未確認の枠'})[g];label.className='group '+g;$('ss').append(label);for(let x of v)btn('ss',full(x),()=>{a.sub[j]=x;dirty=true;for(let k=1;k<=5;k++)if(!a.sub[(j+k)%5]){j=(j+k)%5;break}},false,g!='他'&&a.sub.includes(x)||x=='未解放'&&master.stages[j]<=a.level)}
+btn('ss','空欄をすべて未解放に',()=>{a.sub=a.sub.map((x,k)=>x||(master.stages[k]<=a.level?'不明':'未解放'));dirty=true});btn('ss','クリア',()=>{a.sub[j]='';dirty=true})
+for(let x of ['全補正','速度','げんき','スキル','食材','EXP'])btn('filter',x,()=>filter=x,x==filter)
+for(let up of (filter=='全補正'?['速度','げんき','食材','スキル','EXP']:[filter,'down'])){
+let options=nature.filter(([x,u,v])=>up=='down'?v==filter:u==up);if(!options.length)continue;
+let h=document.createElement('strong');h.textContent=up=='down'?'↓ '+filter:'↑ '+({速度:'おてつだいスピード',げんき:'げんき回復量',食材:'食材おてつだい確率',スキル:'メインスキル発生確率',EXP:'EXP獲得量'})[up];$('n').append(h);
+for(let [x,u,v] of options)btn('n',x+(up=='down'?'\n↑'+u:'\n↓'+v),()=>{a.nature=x;dirty=true},a.nature==x)}
+btn('n','無補正',()=>{a.nature='無補正';dirty=true},a.nature=='無補正')
+set('check',info(a));set('save',edit<0?'比較リストへ追加':'修正を反映');set('count','未送信 '+queue.length+'匹')
+queue.forEach((x,k)=>{if(!all&&k<queue.length-3)return;let div=document.createElement('div');div.textContent='仮'+(k+1)+'　'+info(x);$('list').append(div);btn('list','修正',()=>{a=structuredClone(x);edit=k;mode=a.mode;dirty=true;sync();scrollTo(0,0)},false,dirty);btn('list','削除',()=>queue.splice(k,1),false,dirty)})}
+$('bar').oninput=e=>{a.level=+e.target.value;dirty=true;draw()}
+for(let k of ['skill','note','shine','mem'])$(k).oninput=e=>{a[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;dirty=true;draw()}
+
+$('save').onclick=()=>{if(!a.name||!a.nature||[...a.food,...a.sub].includes(''))return set('msg','性格・食材・サブスキルをすべて選んでください');let d=db[a.name];
+if(a.main!=='未確認'&&a.main>d.cap||a.food.some((x,k)=>x==='未解放'?[1,30,60][k]<=a.level:x!=='不明'&&!qty(d,x,k))||a.sub.some((x,k)=>x==='未解放'&&master.stages[k]<=a.level))return set('msg','現在Lvでの解放枠・食材・スキルLvを確認してください');
+if(!$('skill').readOnly&&(!a.skill.trim()||a.skill===d.skill))return set('msg','現在のメインスキル名を入力してください');if(!a.sub.some(x=>!['不明','未解放'].includes(x))||!a.food.some(x=>d.ingredients[x]))return set('msg','既知の食材とサブスキルを各1つ以上入力してください');
+if(queue.some((x,k)=>k!=edit&&JSON.stringify(x)===JSON.stringify(a)))return set('msg','同一内容が登録済みです');queue[edit<0?queue.length:edit]=a;fresh();draw();set('msg','リストに反映しました。台帳には未保存です');scrollTo(0,0)}
+$('reset').onclick=()=>{fresh();draw();set('msg','')};$('all').onclick=()=>{all=!all;draw()}
+for(const k of ['copy','mid','end'])$(k).onclick=async()=>{
+ if(!queue.length)return set('msg','比較リストが空です')
+ if(dirty)return set('msg','編集中の個体をリストに追加するか、破棄してください')
+ const prompt={end:'厳選用の仮入力です。正式登録不要。前回の仮入力を以下の全件で置き換え、台帳の同系統も含めて比較評価してください。',mid:'途中の仮入力です。正式登録・評価不要。前回の仮入力を以下の全件で置き換えてください。',copy:'以下の個体を種族データと照合し、台帳の重複確認後に正式登録してください。'}
+ if(k==='copy'&&!confirm('リスト全件の正式登録を依頼する文章をコピーしますか？'))return
+ last=JSON.stringify(queue)
+ $('out').value=prompt[k]+'\n'+queue.map((x,n)=>'仮'+(n+1)+' '+JSON.stringify({...x,sub:x.sub.map(full)})).join('\n')
+ let sent=last;try{await navigator.clipboard.writeText($('out').value);if(sent!==last)return;set('msg','コピーしました。会話に貼り付けてください')}catch{if(sent!==last)return;$('out').select();set('msg','出力欄を長押ししてコピーしてください')}}
+$('done').onclick=()=>{if(dirty||last!==JSON.stringify(queue))return set('msg','先に最新のリストをコピーしてください');if(confirm('貼り付け済みですか？リストを空にします。端末の下書きは残ります。')){queue=[];invalidate();draw();set('msg','リストを空にしました')}}
+
+
+$('keep').onclick=()=>{try{localStorage.setItem(storageKey,JSON.stringify({a,mode,queue,edit,dirty,i,j}));set('msg','この保存領域に下書きを保存しました。台帳には未登録です')}catch{set('msg','保存領域が使えません。会話へ途中出力してください')}};
+$('recover').onclick=()=>{try{let data=JSON.parse(localStorage.getItem(storageKey));if(!data)return set('msg','下書きなし');if((queue.length||dirty)&&!confirm('編集中の内容を下書きに置き換えますか？'))return;({a,mode,queue,edit,dirty,i,j}=data);selected=a.name;invalidate();sync();draw();set('msg','復元しました。保存済み個体の再送に注意')}catch{set('msg','復元できません')}}; 
+$('forget').onclick=()=>{try{localStorage.removeItem(storageKey);set('msg','端末の下書きを消去しました')}catch{set('msg','保存領域が使えません')}};
+init()</script></html>
